@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optimal Recommendations - Florida Scratch EV</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Header -->
+                <div class="text-center mb-4">
+                    <h1 class="display-5 mb-3">
+                        <i class="fas fa-trophy me-3 text-warning"></i>
+                        Optimal Recommendations
+                    </h1>
+                    <p class="lead">Mathematically optimized ticket combination for your ${{"%.2f"|format(budget)}} budget</p>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="row mb-5">
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-primary">
+                            <div class="card-body text-center">
+                                <i class="fas fa-dollar-sign fa-2x mb-2"></i>
+                                <h4 class="card-title">${{"%.2f"|format(total_cost)}}</h4>
+                                <p class="card-text mb-0">Total Cost</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-success">
+                            <div class="card-body text-center">
+                                <i class="fas fa-percentage fa-2x mb-2"></i>
+                                <h4 class="card-title">{{"%.4f"|format(total_prob * 100)}}%</h4>
+                                <p class="card-text mb-0">Win Probability</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-info">
+                            <div class="card-body text-center">
+                                <i class="fas fa-piggy-bank fa-2x mb-2"></i>
+                                <h4 class="card-title">${{"%.2f"|format(savings)}}</h4>
+                                <p class="card-text mb-0">Savings</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-warning">
+                            <div class="card-body text-center">
+                                <i class="fas fa-ticket-alt fa-2x mb-2"></i>
+                                <h4 class="card-title">{{recommendations|length}}</h4>
+                                <p class="card-text mb-0">Ticket Types</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recommended Purchases -->
+                <div class="card shadow-lg mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-shopping-cart me-2"></i>
+                            Recommended Purchases
+                        </h3>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Quantity</th>
+                                        <th>Ticket Name</th>
+                                        <th>Price Each</th>
+                                        <th>Total Cost</th>
+                                        <th>Win Probability</th>
+                                        <th>Efficiency</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for game in recommendations %}
+                                    <tr>
+                                        <td>
+                                            <span class="badge bg-primary fs-6">{{game.count}}</span>
+                                        </td>
+                                        <td>
+                                            <strong>{{game.name}}</strong>
+                                        </td>
+                                        <td>${{"%.2f"|format(game.price)}}</td>
+                                        <td>
+                                            <strong>${{"%.2f"|format(game.total_cost)}}</strong>
+                                        </td>
+                                        <td>
+                                            <span class="text-success">
+                                                {{"%.6f"|format(game.individual_prob * 100)}}%
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">
+                                                {{"%.4f"|format((game.individual_prob / game.price) * 1000)}}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Analysis -->
+                <div class="card shadow-lg mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-analytics me-2"></i>
+                            Detailed Analysis
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        {% for game in recommendations %}
+                        <div class="row mb-4 p-3 border rounded">
+                            <div class="col-md-8">
+                                <h5 class="mb-2">{{game.name}}</h5>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <small class="text-muted">Top Prizes Remaining:</small>
+                                        <div><strong>{{game.top_prizes_remaining}}</strong></div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <small class="text-muted">Tickets Remaining:</small>
+                                        <div><strong>{{"{:,}".format(game.total_tickets_remaining)}}</strong></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-md-end">
+                                <div class="mb-2">
+                                    <small class="text-muted">Prize Remaining Ratio:</small>
+                                    <div class="progress mb-1" style="height: 20px;">
+                                        <div class="progress-bar bg-success" 
+                                             style="width: {{"%.1f"|format(game.remaining_ratio * 100)}}%;">
+                                            {{"%.1f"|format(game.remaining_ratio * 100)}}%
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-center">
+                                    <span class="badge bg-primary fs-6">
+                                        Buy {{game.count}} ticket{{"s" if game.count > 1 else ""}}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Mathematical Explanation -->
+                <div class="card shadow-lg mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-brain me-2"></i>
+                            How We Calculated This
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-6 mb-3">
+                                <h6><i class="fas fa-chart-line me-2"></i>Probability Calculation</h6>
+                                <p class="mb-2">For each ticket type, we calculate:</p>
+                                <ul class="small">
+                                    <li><strong>Remaining Ratio:</strong> Top prizes left ÷ Initial top prizes</li>
+                                    <li><strong>Ticket Ratio:</strong> Tickets left ÷ Initial tickets</li>
+                                    <li><strong>Hit Probability:</strong> Remaining ratio ÷ Ticket ratio</li>
+                                </ul>
+                            </div>
+                            <div class="col-lg-6 mb-3">
+                                <h6><i class="fas fa-cogs me-2"></i>Optimization Method</h6>
+                                <p class="mb-2">We use the knapsack algorithm to:</p>
+                                <ul class="small">
+                                    <li>Maximize combined win probability</li>
+                                    <li>Stay within your budget constraint</li>
+                                    <li>Consider all possible ticket combinations</li>
+                                    <li>Account for diminishing returns</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Combined Probability:</strong> We calculate the probability of winning at least one top prize 
+                            using the formula: 1 - (probability of winning nothing). This accounts for the independent nature 
+                            of each ticket purchase.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="text-center">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg me-3">
+                        <i class="fas fa-calculator me-2"></i>
+                        Try Different Budget
+                    </a>
+                    <a href="{{ url_for('refresh_data') }}" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-sync-alt me-2"></i>
+                        Refresh Data & Recalculate
+                    </a>
+                </div>
+
+                <!-- Disclaimer -->
+                <div class="alert alert-warning mt-4" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Important:</strong> These recommendations are based on mathematical analysis of current lottery data. 
+                    Lottery games are games of chance, and no strategy can guarantee winnings. The probabilities shown are 
+                    theoretical and based on remaining prizes and tickets. Please gamble responsibly.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

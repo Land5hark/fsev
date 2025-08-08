@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Florida Scratch EV - Lottery Optimizer</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Header -->
+                <div class="text-center mb-5">
+                    <h1 class="display-4 mb-3">
+                        <i class="fas fa-chart-line me-3"></i>
+                        Florida Scratch EV
+                    </h1>
+                    <p class="lead">Mathematically optimized lottery ticket recommendations based on current odds and prizes</p>
+                </div>
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Main Form Card -->
+                <div class="card shadow-lg">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-calculator me-2"></i>
+                            Find Your Optimal Ticket Combination
+                        </h3>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="POST" action="{{ url_for('optimize') }}" id="budgetForm">
+                            <div class="mb-4">
+                                <label for="budget" class="form-label h5">Enter Your Budget</label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-dollar-sign"></i>
+                                    </span>
+                                    <input type="number" 
+                                           class="form-control" 
+                                           id="budget" 
+                                           name="budget" 
+                                           placeholder="Enter amount (e.g., 50)" 
+                                           min="1" 
+                                           max="10000" 
+                                           step="0.01" 
+                                           required>
+                                </div>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Enter any amount from $1 to $10,000. We'll find the mathematically optimal combination of tickets.
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                                <button type="submit" class="btn btn-primary btn-lg px-5" id="optimizeBtn">
+                                    <i class="fas fa-magic me-2"></i>
+                                    Find Optimal Combination
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- How It Works Section -->
+                <div class="card mt-5">
+                    <div class="card-header">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-lightbulb me-2"></i>
+                            How It Works
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex align-items-start">
+                                    <div class="flex-shrink-0">
+                                        <i class="fas fa-download text-primary fa-2x me-3"></i>
+                                    </div>
+                                    <div>
+                                        <h6>Real-Time Data</h6>
+                                        <p class="mb-0 text-muted">We fetch current prize and ticket data directly from the Florida Lottery API.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex align-items-start">
+                                    <div class="flex-shrink-0">
+                                        <i class="fas fa-calculator text-success fa-2x me-3"></i>
+                                    </div>
+                                    <div>
+                                        <h6>Mathematical Optimization</h6>
+                                        <p class="mb-0 text-muted">Using the knapsack algorithm to maximize your probability of winning top prizes.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex align-items-start">
+                                    <div class="flex-shrink-0">
+                                        <i class="fas fa-chart-bar text-info fa-2x me-3"></i>
+                                    </div>
+                                    <div>
+                                        <h6>Probability Analysis</h6>
+                                        <p class="mb-0 text-muted">We calculate the true probability based on remaining prizes and tickets.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex align-items-start">
+                                    <div class="flex-shrink-0">
+                                        <i class="fas fa-trophy text-warning fa-2x me-3"></i>
+                                    </div>
+                                    <div>
+                                        <h6>Optimal Results</h6>
+                                        <p class="mb-0 text-muted">Get the best combination of tickets that maximizes your winning potential.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Refresh -->
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('refresh_data') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-sync-alt me-2"></i>
+                        Refresh Lottery Data
+                    </a>
+                </div>
+
+                <!-- Disclaimer -->
+                <div class="alert alert-warning mt-4" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Disclaimer:</strong> This tool provides mathematical analysis based on current lottery data. 
+                    Lottery games are games of chance, and past performance does not guarantee future results. 
+                    Please gamble responsibly and within your means.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Form validation and UX improvements
+        document.getElementById('budgetForm').addEventListener('submit', function(e) {
+            const btn = document.getElementById('optimizeBtn');
+            const budget = document.getElementById('budget').value;
+            
+            if (!budget || parseFloat(budget) <= 0) {
+                e.preventDefault();
+                alert('Please enter a valid budget amount.');
+                return;
+            }
+            
+            // Show loading state
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Calculating...';
+            btn.disabled = true;
+        });
+
+        // Auto-focus on budget input
+        document.getElementById('budget').focus();
+    </script>
+</body>
+</html>
